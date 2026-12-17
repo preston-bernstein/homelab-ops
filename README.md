@@ -29,7 +29,11 @@ redeploy by hand:
 
 ```
 scp watchdog/cm-watchdog.sh nas.example.internal:/var/services/homes/agent/homelab-ops/watchdog/cm-watchdog.sh
+ssh nas.example.internal chmod 755 /var/services/homes/agent/homelab-ops/watchdog/cm-watchdog.sh
 ```
+
+Never skip the `chmod`. Root runs this script, and the NAS can create a copied
+file that every account may write.
 
 The desktop side (`skills/incident-triage/`, the systemd unit) lives in a
 real clone (`~agent/homelab-ops` on desktop) — `git pull` there picks up
