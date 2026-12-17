@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run the gates. Enable once per clone: git config core.hooksPath .githooks
+# CI runs the same gates, because a hook can be skipped.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+bash "$root/scripts/gates.sh" run core shell gha writing layout repo-governance logging agent-safety supply-chain

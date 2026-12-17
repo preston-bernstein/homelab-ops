@@ -42,7 +42,7 @@ if [ ! -x "$REDACT" ]; then
 else
   sample="Incident detected on host nas.example.internal, restart posted to lan.example.internal and 172.20.0.4. ContainerManager back up."
   out="$(printf '%s\n' "$sample" | "$REDACT")"
-  if echo "$out" | grep -qE "$RFC1918"; then
+  if grep -qE "$RFC1918" <<<"$out"; then
     echo "FAIL: redact.sh left an RFC1918 address in its output:"
     echo "$out"
     fail=1

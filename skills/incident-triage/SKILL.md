@@ -31,7 +31,7 @@ live action is genuinely needed, say so in the report; don't take it.
 
 You'll be given an incident id (a unix timestamp) and should already know
 from that timestamp roughly when to look. `NTFY_URL` must be set in your
-environment (see `.env.example` at the repo root -- this is provisioned on
+environment (see `watchdog/.env.example` -- this is provisioned on
 the desktop where this skill runs, not something you configure). Confirm
 the ntfy message for this incident id
 (`curl -s "${NTFY_URL}/json?tags=incident-detected"`) to get the exact
