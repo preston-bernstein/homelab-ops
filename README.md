@@ -41,7 +41,7 @@ on the box if it needs to change.
 Both halves read a single `NTFY_URL` (a push URL for your own ntfy topic)
 from the environment, with a safe loopback default
 (`http://127.0.0.1:8080/homelab-ops`) so cloning this repo never silently
-points anything at Preston's real infra. Copy `.env.example` to `.env`
+points anything at Preston's real infra. Copy `watchdog/.env.example` to `.env`
 (gitignored) and set the real value before deploying:
 
 - `watchdog/cm-watchdog.sh` sources an optional `.env` next to itself on the
