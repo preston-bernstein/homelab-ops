@@ -23,7 +23,7 @@ This covers the NAS watchdog, the incident-triage skill and this public repo.
 - T4 (E4, tampering) A pull request changes the watchdog that root runs.
 
 ## Mitigations
-- T1 accepted risk: only the owner's automation account can write these files, and it already administers that host.
+- T1 accepted risk: with mode 755 only the owner's automation account can write the script, and it already administers that host. The deploy step in `README.md` sets that mode.
 - T2 open: ntfy has no login, so the topic name is the only protection. The skill only reads, which limits the harm.
 - T3 mitigated: `skills/incident-triage/scripts/redact.sh` removes private addresses, and `tests/test_no_host_identifiers.sh` fails CI on one. Hostnames still depend on the skill's instructions.
 - T4 mitigated: a merge deploys nothing. A person copies the script to the NAS by hand, as `README.md` says.
