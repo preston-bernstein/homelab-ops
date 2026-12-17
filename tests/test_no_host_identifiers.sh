@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# sh-allow: nostrict legacy script with no bats test yet; strict mode would change its error handling
 # Regression test: this repo is public and skills/incident-triage's bot opens
 # PRs into it unattended. A literal RFC1918 (private-LAN) IPv4 address
 # anywhere in a tracked file -- or one that survives a pass through the
@@ -14,7 +13,7 @@
 #      RFC1918 addresses out of sample "dirty" report text.
 #
 # Run from anywhere: tests/test_no_host_identifiers.sh
-set -uo pipefail
+set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT" || exit 1
@@ -41,7 +40,8 @@ if [ ! -x "$REDACT" ]; then
   fail=1
 else
   sample="Incident detected on host nas.example.internal, restart posted to lan.example.internal and 172.20.0.4. ContainerManager back up."
-  out="$(printf '%s\n' "$sample" | "$REDACT")"
+  # Only the redacted text is judged below; a non-zero exit from redact.sh does not matter here.
+  out="$(printf '%s\n' "$sample" | "$REDACT")" || true
   if grep -qE "$RFC1918" <<<"$out"; then
     echo "FAIL: redact.sh left an RFC1918 address in its output:"
     echo "$out"

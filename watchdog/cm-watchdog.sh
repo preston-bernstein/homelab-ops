@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# sh-allow: nostrict legacy script with no bats test yet; strict mode would change its error handling
 # Detects Synology ContainerManager going down, attempts an auto-restart,
 # and notifies ntfy at every state transition. Runs as root via cron every
 # 5 minutes on the NAS. See ../README.md for the full pipeline this feeds.
-set -u
+# A tick must always run to the end: a dead ntfy server, a failing synopkg or an unwritable state
+# file may not skip the state save. Under -e, each command that can fail on its own ends in `|| true`.
+set -euo pipefail
 
 # NTFY_URL is env-driven with a safe loopback default, never a hardcoded LAN
 # address: this script is cloned by anyone who clones the repo, and a
@@ -14,7 +15,7 @@ set -u
 # actual value out of git.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck disable=SC1091
-[ -f "$SCRIPT_DIR/.env" ] && source "$SCRIPT_DIR/.env"
+if [ -f "$SCRIPT_DIR/.env" ]; then source "$SCRIPT_DIR/.env" || true; fi
 NTFY_URL="${NTFY_URL:-http://127.0.0.1:8080/homelab-ops}"
 STATE_FILE="/var/services/homes/agent/.cm-watchdog.state"
 LOCK_FILE="/var/services/homes/agent/.cm-watchdog.lock"
@@ -22,7 +23,8 @@ STILL_DOWN_REMINDER_SECS=1800 # 30 min between repeat "still down" alerts
 SYNOPKG=/usr/syno/bin/synopkg
 DOCKER=/var/packages/ContainerManager/target/usr/bin/docker
 
-exec 200>"$LOCK_FILE"
+# No lock file, no run.
+exec 200>"$LOCK_FILE" || exit 0
 flock -n 200 || exit 0 # a previous run is still in flight, skip this tick
 
 # --- state ---
@@ -31,7 +33,7 @@ INCIDENT_ID=""
 LAST_ALERT_TS=0
 RESTART_ATTEMPTED=0
 # shellcheck disable=SC1090
-[ -f "$STATE_FILE" ] && source "$STATE_FILE"
+if [ -f "$STATE_FILE" ]; then source "$STATE_FILE" || true; fi
 
 save_state() {
   cat >"$STATE_FILE" <<EOF
@@ -50,7 +52,7 @@ notify() {
     -H "Tags: ${tags}" \
     -H "Priority: ${priority}" \
     -d "${message}" \
-    "$NTFY_URL" >/dev/null 2>&1
+    "$NTFY_URL" >/dev/null 2>&1 || true
 }
 
 notify_incident_detected() {
@@ -61,7 +63,7 @@ notify_incident_detected() {
     -H "Tags: incident-detected" \
     -H "Priority: high" \
     -d "{\"event\":\"incident-detected\",\"incident_id\":\"${incident_id}\",\"host\":\"nas\",\"summary\":\"ContainerManager auto-stopped, restart attempted\"}" \
-    "$NTFY_URL" >/dev/null 2>&1
+    "$NTFY_URL" >/dev/null 2>&1 || true
 }
 
 current_status() {
@@ -97,7 +99,7 @@ if [ "$STATUS" = "running" ]; then
   INCIDENT_ID=""
   RESTART_ATTEMPTED=0
   LAST_ALERT_TS=0
-  save_state
+  save_state || true
   exit 0
 fi
 
@@ -111,10 +113,10 @@ if [ "$LAST_STATUS" = "running" ] || [ -z "$INCIDENT_ID" ]; then
     "warning" "high"
   notify_incident_detected "$INCIDENT_ID"
   "$SYNOPKG" start ContainerManager >/dev/null 2>&1 &
-  disown
+  disown || true
   RESTART_ATTEMPTED=1
   LAST_STATUS="$STATUS"
-  save_state
+  save_state || true
   exit 0
 fi
 
