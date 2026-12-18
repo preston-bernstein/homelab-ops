@@ -14,7 +14,7 @@ set -euo pipefail
 # script (see .env.example beside it) -- both approaches keep the
 # actual value out of git.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# shellcheck disable=SC1091
+# shellcheck source=/dev/null
 if [ -f "$SCRIPT_DIR/.env" ]; then source "$SCRIPT_DIR/.env" || true; fi
 NTFY_URL="${NTFY_URL:-http://127.0.0.1:8080/homelab-ops}"
 STATE_FILE="/var/services/homes/agent/.cm-watchdog.state"
@@ -32,7 +32,7 @@ LAST_STATUS="unknown"
 INCIDENT_ID=""
 LAST_ALERT_TS=0
 RESTART_ATTEMPTED=0
-# shellcheck disable=SC1090
+# shellcheck source=/dev/null
 if [ -f "$STATE_FILE" ]; then source "$STATE_FILE" || true; fi
 
 save_state() {
