@@ -1,6 +1,6 @@
 # homelab-ops
 
-[![CI](https://github.com/preston-bernstein/homelab-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/preston-bernstein/homelab-ops/actions/workflows/ci.yml)  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/preston-bernstein/homelab-ops/actions/workflows/gates.yml/badge.svg)](https://github.com/preston-bernstein/homelab-ops/actions/workflows/gates.yml)  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Watchdog + auto-triage pipeline for the household infra (NAS + desktop). Scoped
 deliberately narrow: **scripts, runbooks, and incident reports only** — never

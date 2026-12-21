@@ -5,7 +5,7 @@ A NAS watchdog script and an incident-triage skill. This repo is public.
 
 ## Commands
 
-- The gates: `bash scripts/gates.sh run core shell gha writing layout repo-governance logging agent-safety supply-chain`. CI runs the same list. The first run downloads the bundle pinned in `.gates-pin`.
+- The gates: `bash scripts/gates.sh run --matching`. CI runs the same list. The first run downloads the bundle pinned in `.gates-pin`.
 - The address check: `bash tests/test_no_host_identifiers.sh`.
 - Set up once per clone: `git config core.hooksPath .githooks`. Never commit with `--no-verify`.
 
